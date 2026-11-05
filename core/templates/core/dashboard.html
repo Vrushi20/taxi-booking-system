@@ -1,52 +1,27 @@
-{% load static %}
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dashboard | RideDesk</title>
-  <link rel="stylesheet" href="{% static 'core/styles.css' %}?v=day4-dropdown">
-  <script src="{% static 'core/dashboard.js' %}?v=day4-dropdown" defer></script>
-</head>
-<body>
-  <main class="dashboard-shell">
-    <header class="dashboard-nav">
-      <span class="brand dark-brand"><span class="brand-mark">R</span> RideDesk</span>
-      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="dashboard-menu">
-        <span>Menu</span><span class="menu-icon" aria-hidden="true">☰</span>
-      </button>
-      <nav class="dashboard-menu" id="dashboard-menu" aria-label="Dashboard options">
-        <button class="nav-option" type="button" disabled aria-disabled="true">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.5-3.5 3.2-5.5 7-5.5s6.5 2 7 5.5"></path></svg>
-          <span>Drivers</span>
-        </button>
-        <button class="nav-option" type="button" disabled aria-disabled="true">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19c.4-3 2.3-4.7 5.5-4.7 1.5 0 2.7.4 3.7 1.1M16 5.5a3 3 0 0 1 0 5.8M15 14.5c3.2 0 5.1 1.7 5.5 4.5"></path></svg>
-          <span>Users</span>
-        </button>
-        <button class="nav-option" type="button" disabled aria-disabled="true">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16" rx="2"></rect><path d="M9 4.5v-1h6v1M9 10h6M9 14h6M9 17h3"></path></svg>
-          <span>Bookings</span>
-        </button>
-        <form method="post" action="{% url 'core:logout' %}">
-          {% csrf_token %}
-          <button class="nav-logout" type="submit">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H5v14h5M14 8l4 4-4 4M8 12h10"></path></svg>
-            <span>Logout</span>
-          </button>
-        </form>
-      </nav>
-    </header>
-    <section class="dashboard-content">
-      <p class="eyebrow accent">STAFF DASHBOARD</p>
-      <h1>Welcome, {% if admin_profile %}{{ admin_profile.full_name }}{% else %}{{ request.user.get_username }}{% endif %}.</h1>
-      <p>You are signed in to RideDesk.</p>
-      <div class="empty-card">
-        <span class="empty-icon" aria-hidden="true">R</span>
-        <h2>Booking management</h2>
-        <p>This area is ready for the next project tasks.</p>
+{% extends 'core/base.html' %}
+{% block title %}Dashboard | RideDesk{% endblock %}
+{% block content %}
+<main class="dashboard-shell">
+  {% include 'core/partials/dashboard_nav.html' %}
+  <section class="dashboard-content container">
+    <p class="eyebrow accent">STAFF DASHBOARD</p>
+    <div class="welcome-row">
+      <div><h1>Welcome, {{ display_name }}.</h1><p>You are signed in to RideDesk.</p></div>
+      <div class="profile-panel card shadow-sm">
+        {% if admin_profile.profile_image %}<img class="profile-avatar" src="{{ admin_profile.profile_image.url }}" alt="Profile photo of {{ display_name }}">
+        {% else %}<span class="profile-avatar profile-initials" aria-label="{{ display_name }}">{{ admin_initials }}</span>{% endif %}
+        <div class="profile-details"><strong>{{ display_name }}</strong><span>Administrator</span>
+          <form method="post" action="{% url 'core:update_profile_image' %}" enctype="multipart/form-data" class="profile-image-form">
+            {% csrf_token %}{{ profile_image_form.profile_image }}<button class="btn btn-sm btn-outline-primary" type="submit">Update photo</button>
+          </form>
+        </div>
       </div>
-    </section>
-  </main>
-</body>
-</html>
+    </div>
+    {% if messages %}{% for message in messages %}<div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} mt-3" role="status">{{ message }}</div>{% endfor %}{% endif %}
+    <div class="empty-card card shadow-sm">
+      <span class="empty-icon" aria-hidden="true">R</span><h2>Booking management</h2>
+      <p>Choose Drivers, Users or Bookings from the menu to open a module placeholder.</p>
+    </div>
+  </section>
+</main>
+{% endblock %}

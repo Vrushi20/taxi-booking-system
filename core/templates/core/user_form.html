@@ -1,0 +1,30 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ page_title }} | RideDesk{% endblock %}
+{% block content %}
+<main class="dashboard-shell">
+  {% include 'core/partials/dashboard_nav.html' %}
+  <section class="dashboard-content container narrow-content">
+    <p class="eyebrow accent">CUSTOMER MANAGEMENT</p>
+    <h1>{{ page_title }}</h1>
+    <p class="page-intro">{% if is_edit %}Update this customer's contact details or set a new password.{% else %}Enter the customer's account details.{% endif %}</p>
+    <div class="card shadow-sm data-form-card">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.name == 'password' %}<div class="form-text">{% if is_edit %}Leave blank to keep the current password.{% else %}At least 8 characters. It will be stored as a secure hash.{% endif %}</div>{% endif %}
+            {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">{% if is_edit %}Save changes{% else %}Create user{% endif %}</button>
+          <a class="btn btn-outline-secondary" href="{% if is_edit %}{% url 'core:user_detail' customer.pk %}{% else %}{% url 'core:users' %}{% endif %}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+{% endblock %}

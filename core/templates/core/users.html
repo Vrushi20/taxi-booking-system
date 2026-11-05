@@ -1,0 +1,46 @@
+{% extends 'core/base.html' %}
+{% block title %}Users | RideDesk{% endblock %}
+{% block content %}
+<main class="dashboard-shell">
+  {% include 'core/partials/dashboard_nav.html' %}
+  <section class="dashboard-content container">
+    <div class="page-heading-row">
+      <div><p class="eyebrow accent">CUSTOMER MANAGEMENT</p><h1>Users</h1><p>View and manage customer account details.</p></div>
+      <a class="btn btn-primary" href="{% url 'core:user_create' %}">Add user</a>
+    </div>
+    {% if messages %}{% for message in messages %}<div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} mt-3" role="status">{{ message }}</div>{% endfor %}{% endif %}
+    <div class="card shadow-sm user-list-card">
+      <div class="user-list-toolbar">
+        <div><h2>Customer accounts</h2><span>{{ users|length }} result{{ users|length|pluralize }}</span></div>
+        <form method="get" class="user-search-form" role="search">
+          <label class="visually-hidden" for="user-search">Search users</label>
+          <input class="form-control" id="user-search" type="search" name="q" value="{{ search_query }}" placeholder="Search name, email or mobile">
+          <button class="btn btn-outline-primary" type="submit">Search</button>
+          {% if search_query %}<a class="btn btn-link" href="{% url 'core:users' %}">Clear</a>{% endif %}
+        </form>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Mobile</th><th scope="col" class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for customer in users %}
+              <tr>
+                <td><a class="user-name-link" href="{% url 'core:user_detail' customer.pk %}">{{ customer.name }}</a></td>
+                <td>{{ customer.email }}</td><td>{{ customer.mobile }}</td>
+                <td><div class="table-actions">
+                  <a class="btn btn-sm btn-outline-primary" href="{% url 'core:user_detail' customer.pk %}">View</a>
+                  <a class="btn btn-sm btn-outline-secondary" href="{% url 'core:user_edit' customer.pk %}">Edit</a>
+                  <a class="btn btn-sm btn-outline-danger" href="{% url 'core:user_delete' customer.pk %}">Delete</a>
+                </div></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4"><div class="table-empty"><strong>No users found</strong><span>{% if search_query %}Try a different search, or clear the filter.{% else %}Add a user to get started.{% endif %}</span></div></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <a class="back-link" href="{% url 'core:dashboard' %}">← Back to dashboard</a>
+  </section>
+</main>
+{% endblock %}

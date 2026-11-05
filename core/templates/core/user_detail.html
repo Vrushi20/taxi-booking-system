@@ -1,0 +1,24 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ customer.name }} | RideDesk{% endblock %}
+{% block content %}
+<main class="dashboard-shell">
+  {% include 'core/partials/dashboard_nav.html' %}
+  <section class="dashboard-content container narrow-content">
+    <p class="eyebrow accent">CUSTOMER PROFILE</p>
+    <div class="detail-heading"><div><h1>{{ customer.name }}</h1><p>User ID #{{ customer.pk }}</p></div>
+      <div class="form-actions"><a class="btn btn-primary" href="{% url 'core:user_edit' customer.pk %}">Edit user</a><a class="btn btn-outline-danger" href="{% url 'core:user_delete' customer.pk %}">Delete</a></div>
+    </div>
+    <div class="card shadow-sm detail-card">
+      <h2>Profile details</h2>
+      <dl class="profile-data">
+        <div><dt>Full name</dt><dd>{{ customer.name }}</dd></div>
+        <div><dt>Email address</dt><dd><a href="mailto:{{ customer.email }}">{{ customer.email }}</a></dd></div>
+        <div><dt>Mobile number</dt><dd><a href="tel:{{ customer.mobile }}">{{ customer.mobile }}</a></dd></div>
+        <div><dt>Password</dt><dd><span class="badge text-bg-success">Stored securely</span><span class="form-text">Password hashes are never shown on this page.</span></dd></div>
+        <div><dt>Account created</dt><dd>{{ customer.created_at|date:'M j, Y · g:i A' }}</dd></div>
+      </dl>
+    </div>
+    <a class="back-link" href="{% url 'core:users' %}">← Back to users</a>
+  </section>
+</main>
+{% endblock %}

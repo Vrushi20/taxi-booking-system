@@ -7,19 +7,24 @@ from django.contrib.auth import login as auth_login
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
+from django.contrib import messages
+from django.contrib.admin.views.decorators import staff_member_required
 from django.core.mail import send_mail
 from django.db import transaction
-from django.shortcuts import redirect, render
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from .forms import (
     AdminRegistrationForm,
+    CustomerUserForm,
+    ProfileImageForm,
     PasswordResetConfirmForm,
     PasswordResetRequestForm,
 )
-from .models import PasswordResetOTP
+from .models import PasswordResetOTP, User as CustomerUser
 
 
 class AdminLoginView(LoginView):
@@ -40,7 +45,127 @@ class AdminLoginView(LoginView):
 @login_required
 def dashboard(request):
     profile = getattr(request.user, "admin_profile", None)
-    return render(request, "core/dashboard.html", {"admin_profile": profile})
+    display_name = (
+        profile.full_name.strip()
+        if profile and profile.full_name.strip()
+        else request.user.get_full_name().strip() or request.user.get_username()
+    )
+    initials = "".join(part[0] for part in display_name.split()[:2]).upper()
+    return render(
+        request,
+        "core/dashboard.html",
+        {
+            "admin_profile": profile,
+            "display_name": display_name,
+            "admin_initials": initials,
+            "profile_image_form": ProfileImageForm(),
+        },
+    )
+
+
+@login_required
+@require_POST
+def update_profile_image(request):
+    profile = getattr(request.user, "admin_profile", None)
+    form = ProfileImageForm(request.POST, request.FILES)
+    if not profile:
+        messages.error(request, "Your administrator profile could not be found.")
+    elif form.is_valid():
+        profile.profile_image = form.cleaned_data["profile_image"]
+        profile.save(update_fields=["profile_image"])
+        messages.success(request, "Your profile image has been updated.")
+    else:
+        messages.error(request, form.errors.get("profile_image", ["Choose a valid image."])[0])
+    return redirect("core:dashboard")
+
+
+def _module_placeholder(request, module_name, module_title, description):
+    return render(
+        request,
+        "core/module_placeholder.html",
+        {
+            "module_name": module_name,
+            "module_title": module_title,
+            "description": description,
+        },
+    )
+
+
+@login_required
+def drivers(request):
+    return _module_placeholder(
+        request, "drivers", "Drivers", "Driver records and availability will be managed here."
+    )
+
+
+@staff_member_required(login_url="core:admin_login")
+def users(request):
+    search_query = request.GET.get("q", "").strip()
+    user_list = CustomerUser.objects.all()
+    if search_query:
+        user_list = user_list.filter(
+            Q(name__icontains=search_query)
+            | Q(email__icontains=search_query)
+            | Q(mobile__icontains=search_query)
+        )
+    return render(
+        request,
+        "core/users.html",
+        {"users": user_list, "search_query": search_query},
+    )
+
+
+@staff_member_required(login_url="core:admin_login")
+def user_create(request):
+    form = CustomerUserForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        customer = form.save()
+        messages.success(request, f"{customer.name} was added to the user list.")
+        return redirect("core:user_detail", pk=customer.pk)
+    return render(
+        request,
+        "core/user_form.html",
+        {"form": form, "page_title": "Add user", "is_edit": False},
+    )
+
+
+@staff_member_required(login_url="core:admin_login")
+def user_detail(request, pk):
+    customer = get_object_or_404(CustomerUser, pk=pk)
+    return render(request, "core/user_detail.html", {"customer": customer})
+
+
+@staff_member_required(login_url="core:admin_login")
+def user_edit(request, pk):
+    customer = get_object_or_404(CustomerUser, pk=pk)
+    form = CustomerUserForm(request.POST or None, instance=customer)
+    if request.method == "POST" and form.is_valid():
+        customer = form.save()
+        messages.success(request, f"{customer.name}'s details were updated.")
+        return redirect("core:user_detail", pk=customer.pk)
+    return render(
+        request,
+        "core/user_form.html",
+        {"form": form, "page_title": "Edit user", "is_edit": True, "customer": customer},
+    )
+
+
+@staff_member_required(login_url="core:admin_login")
+def user_delete(request, pk):
+    customer = get_object_or_404(CustomerUser, pk=pk)
+    if request.method == "POST":
+        customer_name = customer.name
+        customer.delete()
+        messages.success(request, f"{customer_name} was deleted.")
+        return redirect("core:users")
+    return render(request, "core/user_confirm_delete.html", {"customer": customer})
+
+
+@login_required
+def bookings(request):
+    return _module_placeholder(
+        request, "bookings", "Bookings", "Ride requests and booking status will be managed here."
+    )
 
 
 def admin_register(request):
@@ -48,7 +173,7 @@ def admin_register(request):
     if request.user.is_authenticated:
         return redirect("core:dashboard")
 
-    form = AdminRegistrationForm(request.POST or None)
+    form = AdminRegistrationForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
             user = form.save()
