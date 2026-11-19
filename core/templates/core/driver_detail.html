@@ -1,0 +1,33 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ driver.name }} | RideDesk{% endblock %}
+{% block content %}
+<main class="dashboard-shell">
+  {% include 'core/partials/dashboard_nav.html' %}
+  <section class="dashboard-content container narrow-content">
+    <p class="eyebrow accent">DRIVER PROFILE</p>
+    <div class="detail-heading"><div><h1>{{ driver.name }}</h1><p>Driver ID #{{ driver.pk }}</p></div>
+      <div class="form-actions"><a class="btn btn-outline-danger" href="{% url 'core:driver_delete' driver.pk %}">Delete driver</a></div>
+    </div>
+    <div class="card shadow-sm detail-card">
+      <h2>Profile details</h2>
+      <dl class="profile-data">
+        <div><dt>Name</dt><dd>{{ driver.name }}</dd></div>
+        <div><dt>Email address</dt><dd><a href="mailto:{{ driver.email }}">{{ driver.email }}</a></dd></div>
+        <div><dt>Mobile number</dt><dd><a href="tel:{{ driver.mobile }}">{{ driver.mobile }}</a></dd></div>
+        <div><dt>License number</dt><dd>{{ driver.license_number }}</dd></div>
+        <div><dt>Password</dt><dd><span class="badge text-bg-success">Stored as a hash</span><span class="form-text">Driver passwords are never displayed.</span></dd></div>
+        <div><dt>Profile created</dt><dd>{{ driver.created_at|date:'M j, Y · g:i A' }}</dd></div>
+      </dl>
+    </div>
+    <div class="card shadow-sm detail-card booking-history-card">
+      <div class="section-title-row"><div><h2>Booking history</h2><p>Past and current rides assigned to this driver.</p></div><span class="badge text-bg-light">{{ booking_history|length }} bookings</span></div>
+      {% for booking in booking_history %}
+        <div class="history-row">{{ booking }}</div>
+      {% empty %}
+        <div class="history-empty"><span class="empty-icon" aria-hidden="true">R</span><strong>No bookings yet</strong><p>This driver's booking history will appear here when booking records are added.</p></div>
+      {% endfor %}
+    </div>
+    <a class="back-link" href="{% url 'core:drivers' %}">← Back to drivers</a>
+  </section>
+</main>
+{% endblock %}

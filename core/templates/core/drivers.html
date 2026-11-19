@@ -1,0 +1,44 @@
+{% extends 'core/base.html' %}
+{% block title %}Drivers | RideDesk{% endblock %}
+{% block content %}
+<main class="dashboard-shell">
+  {% include 'core/partials/dashboard_nav.html' %}
+  <section class="dashboard-content container">
+    <div class="page-heading-row">
+      <div><p class="eyebrow accent">DRIVER MANAGEMENT</p><h1>Drivers</h1><p>Review driver profiles and their service details.</p></div>
+    </div>
+    {% if messages %}{% for message in messages %}<div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} mt-3" role="status">{{ message }}</div>{% endfor %}{% endif %}
+    <div class="card shadow-sm user-list-card">
+      <div class="user-list-toolbar">
+        <div><h2>Driver directory</h2><span>{{ drivers|length }} driver{{ drivers|length|pluralize }}</span></div>
+        <form method="get" class="user-search-form" role="search">
+          <label class="visually-hidden" for="driver-search">Search drivers</label>
+          <input class="form-control" id="driver-search" type="search" name="q" value="{{ search_query }}" placeholder="Search name, email, license or mobile">
+          <button class="btn btn-outline-primary" type="submit">Search</button>
+          {% if search_query %}<a class="btn btn-link" href="{% url 'core:drivers' %}">Clear</a>{% endif %}
+        </form>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th scope="col">Driver</th><th scope="col">Email</th><th scope="col">Mobile</th><th scope="col">License number</th><th scope="col" class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for driver in drivers %}
+              <tr>
+                <td><a class="user-name-link" href="{% url 'core:driver_detail' driver.pk %}">{{ driver.name }}</a></td>
+                <td>{{ driver.email }}</td><td>{{ driver.mobile }}</td><td>{{ driver.license_number }}</td>
+                <td><div class="table-actions">
+                  <a class="btn btn-sm btn-outline-primary" href="{% url 'core:driver_detail' driver.pk %}">View</a>
+                  <a class="btn btn-sm btn-outline-danger" href="{% url 'core:driver_delete' driver.pk %}">Delete</a>
+                </div></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5"><div class="table-empty"><strong>{% if search_query %}No matching drivers{% else %}No drivers added yet{% endif %}</strong><span>{% if search_query %}Try another name, email, license number or mobile.{% else %}Driver profiles will appear here when they are added.{% endif %}</span></div></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <a class="back-link" href="{% url 'core:dashboard' %}">← Back to dashboard</a>
+  </section>
+</main>
+{% endblock %}

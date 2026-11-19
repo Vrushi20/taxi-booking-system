@@ -24,7 +24,7 @@ from .forms import (
     PasswordResetConfirmForm,
     PasswordResetRequestForm,
 )
-from .models import PasswordResetOTP, User as CustomerUser
+from .models import Driver, PasswordResetOTP, User as CustomerUser
 
 
 class AdminLoginView(LoginView):
@@ -91,11 +91,43 @@ def _module_placeholder(request, module_name, module_title, description):
     )
 
 
-@login_required
+@staff_member_required(login_url="core:admin_login")
 def drivers(request):
-    return _module_placeholder(
-        request, "drivers", "Drivers", "Driver records and availability will be managed here."
+    search_query = request.GET.get("q", "").strip()
+    driver_list = Driver.objects.all()
+    if search_query:
+        driver_list = driver_list.filter(
+            Q(name__icontains=search_query)
+            | Q(email__icontains=search_query)
+            | Q(license_number__icontains=search_query)
+            | Q(mobile__icontains=search_query)
+        )
+    return render(
+        request,
+        "core/drivers.html",
+        {"drivers": driver_list, "search_query": search_query},
     )
+
+
+@staff_member_required(login_url="core:admin_login")
+def driver_detail(request, pk):
+    driver = get_object_or_404(Driver, pk=pk)
+    return render(
+        request,
+        "core/driver_detail.html",
+        {"driver": driver, "booking_history": []},
+    )
+
+
+@staff_member_required(login_url="core:admin_login")
+def driver_delete(request, pk):
+    driver = get_object_or_404(Driver, pk=pk)
+    if request.method == "POST":
+        driver_name = driver.name
+        driver.delete()
+        messages.success(request, f"{driver_name} was removed from the driver list.")
+        return redirect("core:drivers")
+    return render(request, "core/driver_confirm_delete.html", {"driver": driver})
 
 
 @staff_member_required(login_url="core:admin_login")
@@ -106,7 +138,6 @@ def users(request):
         user_list = user_list.filter(
             Q(name__icontains=search_query)
             | Q(email__icontains=search_query)
-            | Q(mobile__icontains=search_query)
         )
     return render(
         request,

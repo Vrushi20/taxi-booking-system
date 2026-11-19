@@ -1,0 +1,20 @@
+{% extends 'core/base.html' %}
+{% block title %}Delete driver | RideDesk{% endblock %}
+{% block content %}
+<main class="dashboard-shell">
+  {% include 'core/partials/dashboard_nav.html' %}
+  <section class="dashboard-content container narrow-content">
+    <p class="eyebrow accent">DRIVER MANAGEMENT</p>
+    <div class="card shadow-sm delete-card">
+      <span class="delete-icon" aria-hidden="true">!</span>
+      <h1>Remove {{ driver.name }}?</h1>
+      <p>This will permanently remove the driver profile for <strong>{{ driver.email }}</strong> and license <strong>{{ driver.license_number }}</strong>.</p>
+      <form method="post" class="form-actions">
+        {% csrf_token %}
+        <button class="btn btn-danger" type="submit">Delete driver</button>
+        <a class="btn btn-outline-secondary" href="{% url 'core:driver_detail' driver.pk %}">Cancel</a>
+      </form>
+    </div>
+  </section>
+</main>
+{% endblock %}
