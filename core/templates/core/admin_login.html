@@ -19,6 +19,8 @@
       </form>
       <p class="no-account"><a href="{% url 'core:forgot_password' %}">Forgot password?</a></p>
       <p class="no-account">Need an admin account? <a href="{% url 'core:admin_register' %}">Register here</a></p>
+      <p class="no-account">Creating a customer account? <a href="{% url 'core:user_register' %}">Sign up here</a></p>
+      <p class="no-account">Customer account already created? <a href="{% url 'core:user_login' %}">Sign in here</a></p>
     </div>
     <footer>RideDesk · Taxi Booking System</footer>
   </section>

@@ -1,0 +1,38 @@
+{% extends 'core/base.html' %}
+{% block title %}Create customer account | RideDesk{% endblock %}
+{% block content %}
+<main class="register-layout">
+  <section class="register-card card shadow-sm">
+    <a class="brand dark-brand" href="{% url 'core:admin_login' %}"><span class="brand-mark">R</span> RideDesk</a>
+    <p class="eyebrow accent register-eyebrow">CUSTOMER ACCOUNT</p>
+    <h1>Create your account</h1>
+    <p class="intro">Enter your contact details to register with RideDesk.</p>
+    {% if messages %}
+      {% for message in messages %}<div class="alert alert-success" role="status">{{ message }}</div>{% endfor %}
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      <label for="{{ form.name.id_for_label }}">Full name</label>
+      {{ form.name }}
+      {% for error in form.name.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+
+      <label for="{{ form.email.id_for_label }}">Email address</label>
+      {{ form.email }}
+      {% for error in form.email.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+
+      <label for="{{ form.mobile.id_for_label }}">Phone number</label>
+      {{ form.mobile }}
+      {% for error in form.mobile.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+
+      <label for="{{ form.password.id_for_label }}">Password</label>
+      {{ form.password }}
+      <p class="form-hint">Use at least 8 characters.</p>
+      {% for error in form.password.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+
+      <button class="btn btn-primary" type="submit">Create account</button>
+    </form>
+    <p class="no-account">Already registered? <a href="{% url 'core:user_login' %}">Sign in here</a></p>
+  </section>
+</main>
+{% endblock %}

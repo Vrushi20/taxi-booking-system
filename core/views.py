@@ -1,5 +1,6 @@
 import random
 from datetime import timedelta
+from functools import wraps
 
 from django.contrib.auth.hashers import check_password, make_password
 from django.contrib.auth import get_user_model
@@ -19,8 +20,10 @@ from django.views.decorators.http import require_POST
 
 from .forms import (
     AdminRegistrationForm,
+    CustomerLoginForm,
     CustomerUserForm,
     ProfileImageForm,
+    PublicUserRegistrationForm,
     PasswordResetConfirmForm,
     PasswordResetRequestForm,
 )
@@ -190,6 +193,55 @@ def user_delete(request, pk):
         messages.success(request, f"{customer_name} was deleted.")
         return redirect("core:users")
     return render(request, "core/user_confirm_delete.html", {"customer": customer})
+
+
+def user_register(request):
+    form = PublicUserRegistrationForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        customer = form.save()
+        messages.success(request, f"Your account for {customer.name} has been created.")
+        return redirect("core:user_register")
+    return render(request, "core/user_register.html", {"form": form})
+
+
+def customer_login_required(view_func):
+    @wraps(view_func)
+    def wrapped_view(request, *args, **kwargs):
+        customer_id = request.session.get("customer_user_id")
+        customer = CustomerUser.objects.filter(pk=customer_id).first() if customer_id else None
+        if customer is None:
+            request.session.pop("customer_user_id", None)
+            return redirect("core:user_login")
+        request.customer_user = customer
+        return view_func(request, *args, **kwargs)
+
+    return wrapped_view
+
+
+def customer_login(request):
+    form = CustomerLoginForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        customer = (
+            CustomerUser.objects.filter(email__iexact=form.cleaned_data["email"].strip())
+            .first()
+        )
+        if customer and customer.check_password(form.cleaned_data["password"]):
+            request.session.cycle_key()
+            request.session["customer_user_id"] = customer.pk
+            return redirect("core:user_dashboard")
+        form.add_error(None, "The email or password is incorrect.")
+    return render(request, "core/user_login.html", {"form": form})
+
+
+@customer_login_required
+def customer_dashboard(request):
+    return render(request, "core/user_dashboard.html", {"customer": request.customer_user})
+
+
+@require_POST
+def customer_logout(request):
+    request.session.pop("customer_user_id", None)
+    return redirect("core:user_login")
 
 
 @login_required

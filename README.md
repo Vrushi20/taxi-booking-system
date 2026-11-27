@@ -38,7 +38,7 @@ A Django project built in daily tasks. It uses SQLite, a `core` app, Django auth
 
 5. Open `http://127.0.0.1:8000/register/` to create an admin account. Registration stores profile details in the custom `AdminProfile` table and uses Django's built-in user model for authentication and password hashing. The login page is at `/`; the staff dashboard is at `/dashboard/`; password recovery starts at `/forgot-password/`. Django's built-in admin is at `/django-admin/`.
 
-The dashboard uses a responsive Bootstrap layout. Administrators can upload or update a profile image; uploaded files are stored in the local `media/` folder, which Git ignores. The Users page supports search, add, edit, delete, and detailed profile views. The Drivers page supports search, profile details, and delete confirmation; driver booking history is currently empty. Bookings remain a protected placeholder for a future project task.
+The dashboard uses a responsive Bootstrap layout. Administrators can upload or update a profile image; uploaded files are stored in the local `media/` folder, which Git ignores. The Users page supports search, add, edit, delete, and detailed profile views. Customers can register at `/user/register/`, sign in at `/user/login/`, and view their account dashboard at `/user/dashboard/`; passwords are stored as hashes. The Drivers page supports search, profile details, and delete confirmation; driver booking history is currently empty. Bookings remain a protected placeholder for a future project task.
 
 Customer accounts are stored in the app's `User` model, separately from Django's staff login accounts. Passwords are hashed with Django's password hasher and are never shown in the profile pages.
 

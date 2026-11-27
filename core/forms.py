@@ -1,3 +1,5 @@
+import re
+
 from django import forms
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth import get_user_model
@@ -128,6 +130,41 @@ class CustomerUserForm(forms.ModelForm):
         if commit:
             customer.save()
         return customer
+
+
+class PublicUserRegistrationForm(CustomerUserForm):
+    """Public sign-up form that maps the requested phone field to User.mobile."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["mobile"].label = "Phone number"
+        self.fields["mobile"].widget.input_type = "tel"
+        self.fields["mobile"].widget.attrs.update(
+            {"autocomplete": "tel", "placeholder": "+91 98765 43210"}
+        )
+        self.fields["password"].help_text = "Use at least 8 characters. Your password is stored securely."
+        self.fields["password"].widget.attrs.update({"required": True, "minlength": 8, "maxlength": 128})
+
+    def clean_mobile(self):
+        mobile = super().clean_mobile()
+        digits = re.sub(r"\D", "", mobile)
+        if not re.fullmatch(r"\+?[0-9][0-9\s().-]*", mobile) or not 7 <= len(digits) <= 15:
+            raise forms.ValidationError("Enter a valid phone number with 7 to 15 digits.")
+        return mobile
+
+
+class CustomerLoginForm(forms.Form):
+    email = forms.EmailField(
+        label="Email address",
+        widget=forms.EmailInput(
+            attrs={"class": "form-control", "autocomplete": "email", "placeholder": "name@example.com"}
+        ),
+    )
+    password = forms.CharField(
+        widget=forms.PasswordInput(
+            attrs={"class": "form-control", "autocomplete": "current-password", "placeholder": "Password"}
+        )
+    )
 
 
 class PasswordResetRequestForm(forms.Form):

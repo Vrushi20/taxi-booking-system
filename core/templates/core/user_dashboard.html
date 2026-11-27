@@ -1,0 +1,35 @@
+{% extends 'core/base.html' %}
+{% block title %}My dashboard | RideDesk{% endblock %}
+{% block content %}
+<main class="dashboard-shell">
+  <header class="dashboard-nav navbar bg-white">
+    <div class="container-fluid dashboard-nav-inner">
+      <a class="brand dark-brand navbar-brand m-0" href="{% url 'core:user_dashboard' %}"><span class="brand-mark">R</span> RideDesk</a>
+      <form method="post" action="{% url 'core:user_logout' %}">
+        {% csrf_token %}
+        <button class="btn btn-outline-primary" type="submit">Sign out</button>
+      </form>
+    </div>
+  </header>
+  <section class="dashboard-content container customer-dashboard-content">
+    <p class="eyebrow accent">CUSTOMER DASHBOARD</p>
+    <h1>Welcome, {{ customer.name }}.</h1>
+    <p class="customer-dashboard-intro">You are signed in to your RideDesk account.</p>
+    <div class="customer-dashboard-grid">
+      <section class="card shadow-sm customer-account-card">
+        <div class="customer-section-heading"><span class="empty-icon" aria-hidden="true">{{ customer.name|slice:":1"|upper }}</span><div><h2>Account details</h2><p>Your registered contact information</p></div></div>
+        <dl class="profile-data">
+          <div><dt>Name</dt><dd>{{ customer.name }}</dd></div>
+          <div><dt>Email address</dt><dd>{{ customer.email }}</dd></div>
+          <div><dt>Phone number</dt><dd>{{ customer.mobile }}</dd></div>
+        </dl>
+      </section>
+      <section class="card shadow-sm customer-rides-card">
+        <p class="eyebrow accent">YOUR RIDES</p>
+        <h2>Booking activity</h2>
+        <div class="history-empty"><span class="empty-icon" aria-hidden="true">R</span><strong>No bookings yet</strong><p>Your ride history will appear here when booking becomes available.</p></div>
+      </section>
+    </div>
+  </section>
+</main>
+{% endblock %}
